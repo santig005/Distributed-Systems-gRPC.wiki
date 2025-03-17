@@ -3,11 +3,17 @@
 Definen qué debe hacer el sistema y cómo debe comportarse ante las interacciones de los usuarios o componentes.
 
 ID	Descripción	Componente Asociado
+
 RF-01	El cliente debe poder enviar peticiones HTTP REST al API Gateway (ej: crear usuario, consultar productos).	Cliente, API Gateway
+
 RF-02	El API Gateway debe enrutar las peticiones REST a los microservicios correspondientes (ej: /api/users → Microservicio de Usuarios).	API Gateway
+
 RF-03	Los microservicios deben comunicarse entre sí mediante gRPC (ej: servicio de Pedidos consulta precios al servicio de Productos).	Microservicios
-RF-04	El MOM debe almacenar mensajes en cola si un microservicio no está disponible y reintentar su entrega al recuperarse.	MOM, Microservicios
-RF-05	Los microservicios deben recuperar mensajes pendientes del MOM tras una caída y procesarlos de manera idempotente.	Microservicios, MOM
+
+RF-04	El MOM debe almacenar mensajes en cola si un microservicio no está disponible y reintentar su entrega al recuperarse.
+
+RF-05	Los microservicios deben recuperar mensajes pendientes del MOM tras una caída y procesarlos de manera idempotente.	
+
 RF-06	El sistema debe permitir la creación, lectura, actualización y eliminación (CRUD) de entidades (usuarios, productos, pedidos).	Microservicios
 RF-07	El API Gateway debe manejar autenticación básica (ej: validar tokens JWT en cabeceras).	API Gateway
 2. Requerimientos No Funcionales
