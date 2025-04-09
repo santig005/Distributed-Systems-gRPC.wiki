@@ -29,11 +29,11 @@ Este diagrama muestra cómo el sistema distribuido está compuesto por varios co
 El siguiente diagrama muestra cómo los contenedores del sistema se despliegan en diferentes nodos o entornos. Puede incluir instancias de Docker, máquinas virtuales, servicios en la nube, etc.
 
 
-![Diagrama de Despliegue](./diagrams/despliegue.png) <!-- Cambia esta ruta según donde lo guardes -->
+![image](https://github.com/user-attachments/assets/ef26aa53-70de-4042-aa50-c81ce4614298)
 
 
 - **Cliente:** Se ejecuta localmente o desde un navegador/postman.
-- **API Gateway:** Desplegado en una instancia EC2, contenedor Docker o similar.
+- **API Gateway:** Desplegado en una instancia EC2.
 - **Microservicios:** Cada uno puede ejecutarse como contenedor independiente o en su propia máquina virtual.
 - **MOM (RabbitMQ):** Servicio de mensajería también desplegado de forma independiente.
 - **Base de Datos:** Cada microservicio se conecta a su propia base de datos, que puede estar en RDS, contenedor, o servicios externos como MongoDB Atlas, etc.
