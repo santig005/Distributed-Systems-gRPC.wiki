@@ -33,10 +33,10 @@ El siguiente diagrama muestra cómo los contenedores del sistema se despliegan e
 
 
 - **Cliente:** Se ejecuta localmente o desde un navegador/postman.
-- **API Gateway:** Desplegado en una instancia EC2.
-- **Microservicios:** Cada uno puede ejecutarse como contenedor independiente o en su propia máquina virtual.
-- **MOM (RabbitMQ):** Servicio de mensajería también desplegado de forma independiente.
-- **Base de Datos:** Cada microservicio se conecta a su propia base de datos, que puede estar en RDS, contenedor, o servicios externos como MongoDB Atlas, etc.
+- **API Gateway:** Único punto de entrada al sistema. Desplegado en una instancia EC2.
+- **Microservicios:** (Usuarios, Productos, Pedidos, Notificaciones) se ejecuta en su propia instancia EC2.
+- **MOM (RabbitMQ):** También está desplegado en una instancia EC2 independiente.
+- **Base de Datos:** Cada microservicio se conecta a su propia base de datos, que puede estar servicios externos como MongoDB Atlas, etc.
 
 
 ### Diagrama de Secuencia – Crear Pedido
