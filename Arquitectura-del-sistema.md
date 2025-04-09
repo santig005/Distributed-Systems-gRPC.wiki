@@ -11,7 +11,6 @@ Este diagrama muestra cómo el sistema distribuido está compuesto por varios co
 
 ![image](https://github.com/user-attachments/assets/7ef037aa-ab7a-4b37-b9a3-453dee23a015)
 
-#### 🧾 Descripción
 
 - **Cliente REST:** Cliente realiza peticiones HTTP al sistema.
 - **API Gateway:** Punto de entrada para todas las solicitudes, expone una API REST.
@@ -25,15 +24,13 @@ Este diagrama muestra cómo el sistema distribuido está compuesto por varios co
 
 ---
 
-### 🚀 Diagrama de Despliegue
+### Diagrama de Despliegue
 
 El siguiente diagrama muestra cómo los contenedores del sistema se despliegan en diferentes nodos o entornos. Puede incluir instancias de Docker, máquinas virtuales, servicios en la nube, etc.
 
-#### 📷 Diagrama
-
 ![Diagrama de Despliegue](./diagrams/despliegue.png) <!-- Cambia esta ruta según donde lo guardes -->
 
-#### 🧾 Descripción
+#### Descripción
 
 - **Cliente:** Se ejecuta localmente o desde un navegador/postman.
 - **API Gateway:** Desplegado en una instancia EC2, contenedor Docker o similar.
