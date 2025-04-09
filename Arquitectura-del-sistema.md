@@ -28,9 +28,9 @@ Este diagrama muestra cómo el sistema distribuido está compuesto por varios co
 
 El siguiente diagrama muestra cómo los contenedores del sistema se despliegan en diferentes nodos o entornos. Puede incluir instancias de Docker, máquinas virtuales, servicios en la nube, etc.
 
+
 ![Diagrama de Despliegue](./diagrams/despliegue.png) <!-- Cambia esta ruta según donde lo guardes -->
 
-#### Descripción
 
 - **Cliente:** Se ejecuta localmente o desde un navegador/postman.
 - **API Gateway:** Desplegado en una instancia EC2, contenedor Docker o similar.
@@ -39,11 +39,13 @@ El siguiente diagrama muestra cómo los contenedores del sistema se despliegan e
 - **Base de Datos:** Cada microservicio se conecta a su propia base de datos, que puede estar en RDS, contenedor, o servicios externos como MongoDB Atlas, etc.
 
 
-## Diagrama de Secuencia – Crear Pedido
+### Diagrama de Secuencia – Crear Pedido
 
 Este diagrama representa el flujo completo que ocurre cuando un cliente realiza una solicitud para crear un pedido. Muestra cómo los distintos componentes del sistema interactúan entre sí, incluyendo el uso del Middleware Orientado a Mensajes (MOM) en caso de fallos.
 
+
 ![image](https://github.com/user-attachments/assets/82e363a4-0c77-4182-a19f-fdf86056e6d8)
+
 
 1. El **Cliente REST** envía una solicitud HTTP `POST /pedido` al **API Gateway**.
 2. El **API Gateway** reenvía la solicitud al **Microservicio de Pedidos**.
