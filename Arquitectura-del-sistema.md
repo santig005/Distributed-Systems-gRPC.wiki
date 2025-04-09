@@ -54,6 +54,11 @@ Este diagrama representa el flujo completo que ocurre cuando un cliente realiza 
 5. Si ocurre un fallo en alguno de estos pasos, se envía el mensaje al **MOM** para su posterior reprocesamiento.
 6. Finalmente, si todo va bien, se solicita al **Microservicio de Notificaciones** que envíe una confirmación al cliente.
 
+#### El micro servicio se recupera
+
+![image](https://github.com/user-attachments/assets/375301e2-5234-46c2-b345-07c0e7fdaca2)
+
+
 
 ---
 
