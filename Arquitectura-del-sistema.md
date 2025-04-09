@@ -1,6 +1,6 @@
 ## Arquitectura del Sistema
 
-A continuación se describen los principales aspectos de la arquitectura utilizando el modelo C4.
+A continuación se describen los principales aspectos de la arquitectura utilizando el modelo C4 (solo nivel 2) y diagrama de despliegue.
 
 ---
 
