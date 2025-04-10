@@ -9,7 +9,7 @@ A continuación se describen los principales aspectos de la arquitectura utiliza
 Este diagrama muestra cómo el sistema distribuido está compuesto por varios contenedores: el cliente REST, el API Gateway, los microservicios y el Middleware de Mensajes (MOM).
 
 
-![image](https://github.com/user-attachments/assets/00f8f58f-2213-4af5-b9a7-cd908fdbc14c)
+![image](https://github.com/user-attachments/assets/7314af9b-0d7f-473b-a830-64acf0ee6425)
 
 - **Cliente REST:** Cliente realiza peticiones HTTP al sistema.
 - **API Gateway:** Punto de entrada para todas las solicitudes, expone una API REST.
