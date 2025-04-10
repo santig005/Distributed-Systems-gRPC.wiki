@@ -26,7 +26,7 @@ Este diagrama muestra cómo el sistema distribuido está compuesto por varios co
 El siguiente diagrama muestra cómo los contenedores del sistema se despliegan en diferentes nodos o entornos. Puede incluir instancias de Docker, máquinas virtuales, servicios en la nube, etc.
 
 
-![image](https://github.com/user-attachments/assets/ef26aa53-70de-4042-aa50-c81ce4614298)
+![image](https://github.com/user-attachments/assets/ac2fbab3-7f8f-4beb-a71c-e2aaf282f5b0)
 
 
 - **Cliente:** Se ejecuta localmente o desde un navegador/postman.
