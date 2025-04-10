@@ -1,6 +1,6 @@
 ## Arquitectura del Sistema
 
-A continuación se describen los principales aspectos de la arquitectura utilizando el modelo C4 (solo nivel 2) y diagrama de despliegue.
+A continuación se describen los principales aspectos de la arquitectura utilizando el modelo C4 (solo nivel 2), diagrama de despliegue y diagrama de procesos.
 
 ---
 
@@ -9,18 +9,16 @@ A continuación se describen los principales aspectos de la arquitectura utiliza
 Este diagrama muestra cómo el sistema distribuido está compuesto por varios contenedores: el cliente REST, el API Gateway, los microservicios y el Middleware de Mensajes (MOM).
 
 
-![image](https://github.com/user-attachments/assets/7ef037aa-ab7a-4b37-b9a3-453dee23a015)
+![image](https://github.com/user-attachments/assets/7d50a24c-ef9f-4faa-af89-03708eca066c)
 
 
 - **Cliente REST:** Cliente realiza peticiones HTTP al sistema.
 - **API Gateway:** Punto de entrada para todas las solicitudes, expone una API REST.
-- **Microservicios:** Cuatro servicios distribuidos que se comunican por gRPC.
+- **Microservicios:** Tres servicios distribuidos que se comunican por gRPC.
   - **Usuarios**
   - **Productos**
   - **Pedidos**
-  - **Notificaciones**
 - **MOM (Middleware Orientado a Mensajes):** Garantiza la entrega y recuperación de mensajes en caso de fallos en los microservicios.
-- **Bases de datos:** Cada microservicio puede tener su propia base de datos.
 
 ---
 
@@ -34,9 +32,8 @@ El siguiente diagrama muestra cómo los contenedores del sistema se despliegan e
 
 - **Cliente:** Se ejecuta localmente o desde un navegador/postman.
 - **API Gateway:** Único punto de entrada al sistema. Desplegado en una instancia EC2.
-- **Microservicios:** (Usuarios, Productos, Pedidos, Notificaciones) se ejecuta en su propia instancia EC2.
+- **Microservicios:** (Usuarios, Productos, Pedidos) se ejecuta en su propia instancia EC2.
 - **MOM (RabbitMQ):** También está desplegado en una instancia EC2 independiente.
-- **Base de Datos:** Cada microservicio se conecta a su propia base de datos, que puede estar servicios externos como MongoDB Atlas, etc.
 
 
 ### Diagrama de Secuencia – Crear Pedido
