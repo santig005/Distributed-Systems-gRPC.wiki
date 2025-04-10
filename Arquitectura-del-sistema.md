@@ -52,14 +52,14 @@ Este diagrama representa el flujo completo que ocurre cuando un cliente realiza 
 
 ---
 
-#### El micro servicio pedido está caido
+#### Un microservicio se cae (User)
 
-![image](https://github.com/user-attachments/assets/ab26e5b8-3c1f-4521-b02d-27ff966b5731)
+![image](https://github.com/user-attachments/assets/68621a91-1c75-4858-a5bb-802962d9ea21)
 
 
-#### El micro servicio se recupera
+#### El micro servicio se recupera (en este caso el de User)
 
-![image](https://github.com/user-attachments/assets/375301e2-5234-46c2-b345-07c0e7fdaca2)
+![image](https://github.com/user-attachments/assets/c5608689-ef05-4f3b-a890-2fecf520b85b)
 
 
 
