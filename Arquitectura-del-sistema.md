@@ -40,7 +40,7 @@ El siguiente diagrama muestra cómo los contenedores del sistema se despliegan e
 Este diagrama representa el flujo completo que ocurre cuando un cliente realiza una solicitud para crear un pedido. Muestra cómo los distintos componentes del sistema interactúan entre sí, incluyendo el uso del Middleware Orientado a Mensajes (MOM) en caso de fallos.
 
 
-![image](https://github.com/user-attachments/assets/82e363a4-0c77-4182-a19f-fdf86056e6d8)
+![image](https://github.com/user-attachments/assets/28f5c717-f623-432e-af43-ac8c1834acbd)
 
 
 1. El **Cliente REST** envía una solicitud HTTP `POST /pedido` al **API Gateway**.
@@ -48,7 +48,7 @@ Este diagrama representa el flujo completo que ocurre cuando un cliente realiza 
 3. El microservicio consulta información del usuario al **Microservicio de Usuarios** usando gRPC.
 4. Luego, solicita información del producto al **Microservicio de Productos**, también vía gRPC.
 5. Si ocurre un fallo en alguno de estos pasos, se envía el mensaje al **MOM** para su posterior reprocesamiento.
-6. Finalmente, si todo va bien, se solicita al **Microservicio de Notificaciones** que envíe una confirmación al cliente.
+6. Finalmente, si todo va bien, se envía una confirmación al cliente.
 
 ---
 
