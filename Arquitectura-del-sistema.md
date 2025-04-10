@@ -52,7 +52,7 @@ Este diagrama representa el flujo completo que ocurre cuando un cliente realiza 
 
 ---
 
-#### Un microservicio se cae (User)
+#### Un microservicio se cae
 
 ![image](https://github.com/user-attachments/assets/68621a91-1c75-4858-a5bb-802962d9ea21)
 
