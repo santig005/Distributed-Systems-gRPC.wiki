@@ -1,95 +1,96 @@
-# Deploying Your Project to AWS
+# Despliegue de su proyecto en AWS
 
-This guide provides a detailed step-by-step process for deploying your project to AWS, hosting the API Gateway, microservices, and RabbitMQ on separate EC2 instances.
+Esta guía proporciona un proceso detallado paso a paso para implementar su proyecto en AWS, alojando el API Gateway, los microservicios y RabbitMQ en instancias EC2 separadas.
 
-**Assumptions:**
+**Suposiciones
 
-- You have an AWS account and are familiar with the AWS Management Console.
-- You have basic knowledge of the Linux command-line interface.
-- You have configured your AWS CLI with the necessary credentials.
-- You have chosen an AWS Region where you want to deploy.
-- You will be using Ubuntu Server 20.04 LTS (or a similar Linux distribution) for your EC2 instances. Adjust commands accordingly for other distributions.
-- You will use Security Groups to control network traffic between your instances.
+- Tiene una cuenta de AWS y está familiarizado con la consola de administración de AWS.
+- Tiene conocimientos básicos de la interfaz de línea de comandos de Linux.
+- Ha configurado su CLI de AWS con las credenciales necesarias.
+- Ha elegido una región de AWS en la que desea realizar el despliegue.
+- Utilizará Ubuntu Server 20.04 LTS (o una distribución de Linux similar) para sus instancias EC2. Ajuste los comandos en consecuencia para otras distribuciones.
+- Utilizará Grupos de Seguridad para controlar el tráfico de red entre sus instancias.
 
-**High-Level Architecture:**
+**Arquitectura de alto nivel
 
-1. **API Gateway Instance:** Runs the Spring Boot API Gateway application.
-2. **Microservices Instances:**
-   - **Order Service Instance:** Runs the Node.js order service.
-   - **Product Service Instance:** Runs the Node.js product service.
-   - **User Service Instance:** Runs the Go user service (likely using gRPC).
-3. **RabbitMQ Instance:** Hosts the RabbitMQ message broker.
-4. **Security Groups:** Control network traffic.
+1. **Instancia de puerta de enlace de API:** Ejecuta la aplicación de puerta de enlace de API de Spring Boot.
+2. **Instancias de Microservicios:**
+   - Instancia de Servicio de Pedidos:** Ejecuta el servicio de pedidos Node.js.
+   - Instancia de Servicio de Producto:** Ejecuta el servicio de producto Node.js.
+   - **Instancia de servicio de usuario:** Ejecuta el servicio de usuario Go (probablemente usando gRPC).
+3. **Instancia RabbitMQ:** Aloja el broker de mensajes RabbitMQ.
+4. **Grupos de Seguridad:** Controlan el tráfico de red.
 
 ---
 
-## Step 1: Launching EC2 Instances
+## Paso 1: Lanzamiento de Instancias EC2
 
-### 1.1. Launching the API Gateway Instance
 
-- Navigate to EC2 in the AWS Management Console.
-- Click "Launch Instance".
-- **AMI:** Choose a suitable Linux AMI (e.g., Ubuntu Server 20.04 LTS).
-- **Instance Type:** Select an appropriate instance type (e.g., `t2.medium`).
-- **Configure Instance Details:**
-  - **Network:** Choose your VPC.
-  - **Subnet:** Choose a suitable subnet (public or private with NLB).
-  - **Auto-assign Public IP:** Enable (for public subnet and direct access) or disable.
-- **Add Storage:** Configure root volume size.
-- **Configure Security Group:**
-  - **Create a new security group:** `api-gateway-sg`.
-  - **Inbound Rules:**
-    - **Type:** HTTP, **Port Range:** 80, **Source:** 0.0.0.0/0
-    - **Type:** HTTPS, **Port Range:** 443, **Source:** 0.0.0.0/0 (optional)
-    - **Type:** SSH, **Port Range:** 22, **Source:** Your IP address range
-  - **Outbound Rules:** Allow all initially.
-- **Review and Launch:** Choose an existing key pair or create a new one. Download the `.pem` file.
-- **Tag:** Name the instance `api-gateway-instance`.
+### 1.1. Lanzamiento de la instancia de API Gateway
 
-### 1.2. Launching the Microservices Instances (Order, Product, User)
+- Navegue hasta EC2 en la consola de administración de AWS.
+- Haga clic en «Launch Instance».
+- **AMI:** Elija una AMI Linux adecuada (por ejemplo, Ubuntu Server 20.04 LTS).
+- **Tipo de Instancia:** Seleccione un tipo de instancia apropiado (por ejemplo, `t2.medium`).
+- **Configurar detalles de la instancia:**
+  - **Red:** Elija su VPC.
+  - **Subred:** Elija una subred adecuada (pública o privada con NLB).
+  - **Auto-assign Public IP:** Activar (para subred pública y acceso directo) o desactivar.
+- **Añadir Almacenamiento:** Configurar el tamaño del volumen raíz.
+- Configurar grupo de seguridad:**
+  - Crear un nuevo grupo de seguridad:** `api-gateway-sg`.
+  - **Reglas de entrada:**
+    - Tipo:** HTTP, Rango de puertos:** 80, Origen:** 0.0.0.0/0
+    - Tipo:** HTTPS, **Rango de puertos:** 443, **Fuente:** 0.0.0.0/0 (opcional)
+    - **Tipo:** SSH, **Rango de Puertos:** 22, **Fuente:** Su rango de direcciones IP
+  - **Reglas de salida:** Permitir todo inicialmente.
+- **Revisar y lanzar:** Elija un par de claves existente o cree uno nuevo. Descargue el archivo `.pem`.
+- **Etiqueta:** Nombre la instancia `api-gateway-instance`.
 
-Repeat the launch process for each microservice:
+### 1.2. Lanzamiento de las Instancias de Microservicios (Pedido, Producto, Usuario)
 
-- **AMI:** Same Linux AMI.
-- **Instance Type:** Choose based on load (e.g., `t2.small`).
-- **Configure Instance Details:**
-  - **Network:** Same VPC.
-  - **Subnet:** Private subnets recommended.
-  - **Auto-assign Public IP:** Disable.
-- **Add Storage:** Configure as needed.
-- **Configure Security Group:**
-  - `order-service-sg`: SSH (22 from your IP), Custom TCP (e.g., 3001) from `api-gateway-sg`.
-  - `product-service-sg`: SSH (22 from your IP), Custom TCP (e.g., 3002) from `api-gateway-sg`.
-  - `user-service-sg`: SSH (22 from your IP), Custom TCP (e.g., 50051) from `api-gateway-sg`.
-  - Outbound: Allow all initially.
-- **Review and Launch:** Use the same key pair.
+Repita el proceso de lanzamiento para cada microservicio:
+
+- AMI:** La misma AMI de Linux.
+- **Tipo de Instancia:** Elegir en función de la carga (por ejemplo, `t2.small`).
+- **Configurar detalles de la instancia:**
+  - Red:** Misma VPC.
+  - **Subred:** Se recomiendan subredes privadas.
+  - **Auto-assign Public IP:** Desactivar.
+- **Agregar almacenamiento:** Configurar según sea necesario.
+- Configurar grupo de seguridad:**
+  - `order-service-sg`: SSH (22 desde su IP), TCP personalizado (por ejemplo, 3001) desde `api-gateway-sg`.
+  - servicio-producto-sg`: SSH (22 desde su IP), TCP personalizado (por ejemplo, 3002) desde `api-gateway-sg`.
+  - user-service-sg`: SSH (22 desde su IP), TCP personalizado (por ejemplo, 50051) desde `api-gateway-sg`.
+  - Salientes: Permitir todo inicialmente.
+- **Revisar y lanzar:** Usar el mismo par de claves.
 - **Tag:** `order-service-instance`, `product-service-instance`, `user-service-instance`.
 
-### 1.3. Launching the RabbitMQ Instance
+### 1.3. Lanzamiento de la Instancia RabbitMQ
 
-- **AMI:** Same Linux AMI.
-- **Instance Type:** Choose based on message volume (e.g., `t2.small`).
-- **Configure Instance Details:**
-  - **Network:** Same VPC.
-  - **Subnet:** Private subnet recommended.
-  - **Auto-assign Public IP:** Disable.
-- **Add Storage:** Configure as needed.
-- **Configure Security Group:**
+- AMI:** La misma AMI de Linux.
+- **Tipo de Instancia:** Elegir en función del volumen de mensajes (por ejemplo, `t2.small`).
+- **Configurar detalles de la instancia:**
+  - Red:** Misma VPC.
+  - Subred:** Se recomienda una subred privada.
+  - **Auto-assign Public IP:** Desactivar.
+- **Agregar Almacenamiento:** Configurar según sea necesario.
+- Configurar Grupo de Seguridad:**
   - `rabbitmq-sg`:
-    - Inbound: SSH (22 from your IP).
-    - Inbound: Custom TCP (5672 - AMQP) from all service SGs.
-    - Inbound: HTTP (15672 - Management UI) from restricted sources.
-  - Outbound: Allow all initially.
-- **Review and Launch:** Use the same key pair.
-- **Tag:** `rabbitmq-instance`.
+    - Entrante: SSH (22 desde tu IP).
+    - Entrada: TCP personalizado (5672 - AMQP) desde todos los SG de servicio.
+    - Entrada: HTTP (15672 - Management UI) desde fuentes restringidas.
+  - Salientes: Permitir todo inicialmente.
+- **Revisión y Lanzamiento:** Usar el mismo par de claves.
+- **Etiqueta:** `rabbitmq-instance`.
 
 ---
 
-## Step 2: Configuring the RabbitMQ Instance
+## Paso 2: Configurar la Instancia RabbitMQ
 
 ```bash
-chmod 400 <your-private-key.pem>
-ssh -i <your-private-key.pem> ubuntu@<public-ip-rabbitmq>
+chmod 400 <su_clave-privada.pem>
+ssh -i <su_clave-privada.pem> ubuntu@<public-ip-rabbitmq>
 ```
 
 ```bash
@@ -100,82 +101,83 @@ sudo systemctl enable rabbitmq-server
 sudo systemctl status rabbitmq-server
 ```
 
-Enable the management plugin:
+Habilitar el plugin de gestión:
+
 
 ```bash
 sudo rabbitmq-plugins enable rabbitmq_management
 ```
 
-Set up users (secure this!):
+Configure los usuarios (¡asegure esto!):
 
 ```bash
-sudo rabbitmqctl add_user <your_username> <your_password>
-sudo rabbitmqctl set_user_tags <your_username> administrator
-sudo rabbitmqctl set_permissions -p / <your_username> ".*" ".*" ".*"
-sudo rabbitmqctl delete_user guest
+sudo rabbitmqctl add_user <tu_nombre_de_usuario> <tu_contraseña>
+sudo rabbitmqctl set_user_tags <tu_nombre_de_usuario> administrator
+sudo rabbitmqctl set_permissions -p / <nombre_usuario> «.*» «.*» «.*»
+sudo rabbitmqctl delete_user invitado
 ```
 
 ---
 
-## Step 3: Configuring the Microservices Instances
+## Paso 3: Configurar las Instancias de Microservicios
 
-### 3.1. Order Service
+### 3.1. Ordenar Servicio
 
 ```bash
-chmod 400 <your-private-key.pem>
-ssh -i <your-private-key.pem> ubuntu@<public-ip-order-service>
+chmod 400 <tu-clave-privada.pem>
+ssh -i <su_clave-privada.pem> ubuntu@<public-ip-order-service>
 ```
 
-Install Node.js:
+Instala Node.js:
 
 ```bash
 sudo apt update
 sudo apt install -y nodejs npm
 ```
 
-Transfer and setup:
+Transferir y configurar:
 
 ```bash
-scp -r -i <your-private-key.pem> /path/to/your/project/microservices/order_service ubuntu@<public-ip-order-service>:/home/ubuntu/
-cd /home/ubuntu/order_service
+scp -r -i <su_clave-privada.pem> /ruta/a/tu/proyecto/microservicios/servicio-de-pedidos ubuntu@<servicio-de-pedidos-ip-publico>:/home/ubuntu/
+cd /home/ubuntu/servicio_pedidos
 npm install
 ```
 
-Create `.env`:
+Crear `.env`:
 
-```bash
+``bash
 nano .env
 ```
 
 ```env
-RABBITMQ_HOST=<private-ip-rabbitmq>
+RABBITMQ_HOST=<ip-privado-rabbitmq>
 RABBITMQ_PORT=5672
 ```
 
-Start service:
+Inicie el servicio:
 
-```bash
+``bash
 npm start
 ```
 
-Using `pm2`:
+Usando `pm2`:
 
 ```bash
 sudo npm install -g pm2
-pm2 start server.js --name "order-service"
+pm2 start server.js --name «order-service»
 pm2 startup systemd
 pm2 save
 ```
 
-### 3.2. Product Service
+### 3.2. Servicio de productos
 
-Same as Order Service. Replace `order_service` with `product_service`.
+Igual que el servicio de pedidos. Sustituya `order_service` por `product_service`.
 
-### 3.3. User Service (Go)
+### 3.3. Servicio al usuario (Go)
 
 ```bash
-chmod 400 <your-private-key.pem>
-ssh -i <your-private-key.pem> ubuntu@<public-ip-user-service>
+chmod 400 <tu-clave-privada.pem>
+ssh -i <su_clave-privada.pem> ubuntu@<public-ip-user-service>
 ```
 
 ```bash
@@ -183,85 +185,88 @@ sudo apt update
 sudo apt install -y golang-go
 ```
 
-Transfer and setup:
+Transferencia y configuración:
+
 
 ```bash
-scp -r -i <your-private-key.pem> /path/to/your/project/microservices/user_service ubuntu@<public-ip-user-service>:/home/ubuntu/
-cd /home/ubuntu/user_service
-go mod tidy
+scp -r -i <su_clave-privada.pem> /ruta/a/tu/proyecto/microservicios/servicio-usuario ubuntu@<servicio-público-ip-usuario>:/home/ubuntu/
+cd /home/ubuntu/servicio_usuario
+ir mod tidy
 ```
 
-Run service:
+Ejecuta el servicio:
 
 ```bash
-go build -o user-service .
-nohup ./user-service &
+go build -o servicio-usuario .
+nohup ./servicio-usuario &
 ```
 
 ---
 
-## Step 4: Configuring the API Gateway Instance
+## Paso 4: Configuración de la Instancia de Pasarela API
 
 ```bash
-chmod 400 <your-private-key.pem>
-ssh -i <your-private-key.pem> ubuntu@<public-ip-api-gateway>
+chmod 400 <su_clave-privada.pem>
+ssh -i <su_clave-privada.pem> ubuntu@<public-ip-api-gateway>
 ```
 
-Install Java and Maven:
+Instalar Java y Maven:
 
 ```bash
 sudo apt update
 sudo apt install -y openjdk-11-jdk maven
 ```
 
-Transfer and build:
+Transferir y construir:
 
 ```bash
-scp -r -i <your-private-key.pem> /path/to/your/project/api-gateway ubuntu@<public-ip-api-gateway>:/home/ubuntu/
+scp -r -i <su_clave-privada.pem> /ruta/a/tu/proyecto/api-gateway ubuntu@<public-ip-api-gateway>:/home/ubuntu/
 cd /home/ubuntu/api-gateway
 ```
 
-Configure `application.properties`:
+Configurar `application.properties`:
 
-```properties
+``propiedades
 server.port=8080
 spring.rabbitmq.host=<private-ip-rabbitmq>
 spring.rabbitmq.port=5672
-spring.rabbitmq.username=your_rabbitmq_username
-spring.rabbitmq.password=your_rabbitmq_password
+spring.rabbitmq.username=su_nombre_de_usuario_rabbitmq
+spring.rabbitmq.password=su_contraseña_rabbitmq
 ```
 
-Configure `GatewayConfig.java`:
+Configura `GatewayConfig.java`:
 
 ```java
-@Configuration
+@Configuración
 public class GatewayConfig {
 
     @Bean
     public OrderServiceClient orderServiceClient() {
-        return new OrderServiceClient("<private-ip-order-service>:<grpc-port>");
+        return new OrderServiceClient(«<private-ip-order-service>:<grpc-port>»);
     }
 
     @Bean
     public ProductServiceClient productServiceClient() {
-        return new ProductServiceClient("<private-ip-product-service>:<grpc-port>");
+        return new ProductServiceClient(«<private-ip-product-service>:<grpc-port>»);
     }
 
     @Bean
     public UserServiceClient userServiceClient() {
-        return new UserServiceClient("<private-ip-user-service>:<grpc-port>");
+        return new UserServiceClient(«<private-ip-user-service>:<grpc-port>»);
     }
 }
 ```
 
-Build and run:
+Construir y ejecutar:
+
+
 
 ```bash
 ./mvnw clean install
 java -jar target/api-gateway-0.0.1-SNAPSHOT.jar &
 ```
 
-Or:
+O:
 
 ```bash
 nohup java -jar target/api-gateway-0.0.1-SNAPSHOT.jar &
@@ -269,33 +274,33 @@ nohup java -jar target/api-gateway-0.0.1-SNAPSHOT.jar &
 
 ---
 
-## Step 5: Inter-Service Communication and RabbitMQ
+## Paso 5: Comunicación entre servicios y RabbitMQ
 
-- Verify all IPs and ports are correct in `.env`, Java config, and Go code.
-- Make sure RabbitMQ credentials match in each service.
-
----
-
-## Step 6: Monitoring and Logging
-
-- Use **CloudWatch** for EC2 and app logs.
-- Use **RabbitMQ Management UI** to monitor queues.
-- Implement app-level health checks.
+- Verifique que todas las IPs y puertos son correctos en `.env`, Java config, y Go code.
+- Asegúrese de que las credenciales de RabbitMQ coinciden en cada servicio.
 
 ---
 
-## Step 7: Load Balancing and Auto Scaling (Optional)
+## Paso 6: Monitorización y Logging
 
-- Use **NLB/ALB** for API Gateway.
-- Use **ASGs** for scaling microservices.
+- Use **CloudWatch** para EC2 y los logs de la aplicación.
+- Usar **RabbitMQ Management UI** para monitorizar las colas.
+- Implementar comprobaciones de salud a nivel de aplicación.
 
 ---
 
-## Important Considerations
+## Paso 7: Equilibrio de carga y escalado automático (opcional)
 
-- **Security:** Use security groups, VPC isolation, and encrypted credentials.
-- **Automation:** Use tools like Ansible or CI/CD pipelines.
-- **Observability:** Add structured logging and metrics.
-- **Reliability:** Implement retries, circuit breakers, and health probes.
+- Utilizar **NLB/ALB** para API Gateway.
+- Usar **ASGs** para escalar microservicios.
+
+---
+
+## Consideraciones Importantes
+
+- Seguridad:** Utilizar grupos de seguridad, aislamiento VPC y credenciales encriptadas.
+- **Automatización:** Usar herramientas como Ansible o CI/CD pipelines.
+- **Observabilidad:** Añadir registros estructurados y métricas.
+- Fiabilidad:** Implementar reintentos, interruptores automáticos y sondas de salud.
 
 ---
