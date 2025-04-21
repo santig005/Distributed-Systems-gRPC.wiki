@@ -18,8 +18,8 @@ Asegúrate de tener instaladas las siguientes herramientas en tu sistema:
 
 1.  **Clonar el Repositorio:**
     ```bash
-    git clone <URL_DEL_REPOSITORIO>
-    cd <NOMBRE_DEL_REPOSITORIO>
+    git clone https://github.com/santig005/Distributed-Systems-gRPC
+    cd Distributed-Systems-gRPC
     ```
 
 2.  **Verificar/Ajustar Configuración de Red:**
@@ -27,23 +27,6 @@ Asegúrate de tener instaladas las siguientes herramientas en tu sistema:
     *   **API Gateway:** Revisa `api-gateway/src/main/resources/application.yml`. Verifica que `services.*.host` sea `localhost` y los puertos (`50051`, `50053`, `50054`) sean correctos. Asegúrate que `spring.rabbitmq.host` sea `localhost`.
     *   **Order Service:** Revisa `microservices/order_service/.env`. Asegúrate que `PRODUCT_SERVICE_URL=http://localhost:50053`, `USER_SERVICE_URL=http://localhost:50051`, y `RABBITMQ_URL=amqp://guest:guest@localhost:5672`.
     *   **Otros Servicios:** Verifica los puertos definidos en `*.env` o `main.go`.
-
-3.  **Generar Fuentes gRPC (Opcional pero recomendado):**
-    Si es la primera vez o has modificado los archivos `.proto` en `libs/protobufs/`:
-    *   **Java (API Gateway):**
-        ```bash
-        cd api-gateway
-        mvn clean generate-sources
-        cd ..
-        ```
-    *   **Go (User Service):**
-        ```bash
-        cd microservices/user_service
-        # Verifica la ruta relativa al proto
-        protoc --go_out=. --go-grpc_out=. ../../libs/protobufs/users.proto
-        go mod tidy
-        cd ../..
-        ```
 
 ## Ejecución de los Servicios
 
@@ -56,7 +39,7 @@ docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management
 
 *   Verifica que el contenedor esté corriendo con `docker ps`.
 *   Accede a la UI: `http://localhost:15672` (user/pass: guest/guest).
-
+```
 **Paso 2: Iniciar User Service (Go)**
 
 *   Navega a la carpeta:
