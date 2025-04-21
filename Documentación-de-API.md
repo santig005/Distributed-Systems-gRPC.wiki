@@ -55,7 +55,6 @@ Esta página detalla los endpoints REST expuestos por el API Gateway.
       "name": "Laptop Gamer",
       "price": 199.0,
       "description": "Una laptop potente."
-      // Otros campos si existen en product.proto
     }
     ```
 *   **Respuestas de Error:**
