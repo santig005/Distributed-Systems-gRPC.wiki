@@ -15,8 +15,8 @@ Esta guía proporciona un proceso detallado paso a paso para implementar su proy
 
 1. **Instancia de puerta de enlace de API:** Ejecuta la aplicación de puerta de enlace de API de Spring Boot.
 2. **Instancias de Microservicios:**
-   - Instancia de Servicio de Pedidos:** Ejecuta el servicio de pedidos Node.js.
-   - Instancia de Servicio de Producto:** Ejecuta el servicio de producto Node.js.
+   - **Instancia de Servicio de Pedidos:** Ejecuta el servicio de pedidos Node.js.
+   - **Instancia de Servicio de Producto:** Ejecuta el servicio de producto Node.js.
    - **Instancia de servicio de usuario:** Ejecuta el servicio de usuario Go (probablemente usando gRPC).
 3. **Instancia RabbitMQ:** Aloja el broker de mensajes RabbitMQ.
 4. **Grupos de Seguridad:** Controlan el tráfico de red.
@@ -37,11 +37,11 @@ Esta guía proporciona un proceso detallado paso a paso para implementar su proy
   - **Subred:** Elija una subred adecuada (pública o privada con NLB).
   - **Auto-assign Public IP:** Activar (para subred pública y acceso directo) o desactivar.
 - **Añadir Almacenamiento:** Configurar el tamaño del volumen raíz.
-- Configurar grupo de seguridad:**
+- **Configurar grupo de seguridad:**
   - Crear un nuevo grupo de seguridad:** `api-gateway-sg`.
   - **Reglas de entrada:**
-    - Tipo:** HTTP, Rango de puertos:** 80, Origen:** 0.0.0.0/0
-    - Tipo:** HTTPS, **Rango de puertos:** 443, **Fuente:** 0.0.0.0/0 (opcional)
+    - **Tipo:** HTTP, **Rango de puertos:** 80, **Origen:** 0.0.0.0/0
+    - **Tipo:** HTTPS, **Rango de puertos:** 443, **Fuente:** 0.0.0.0/0 (opcional)
     - **Tipo:** SSH, **Rango de Puertos:** 22, **Fuente:** Su rango de direcciones IP
   - **Reglas de salida:** Permitir todo inicialmente.
 - **Revisar y lanzar:** Elija un par de claves existente o cree uno nuevo. Descargue el archivo `.pem`.
@@ -298,9 +298,9 @@ nohup java -jar target/api-gateway-0.0.1-SNAPSHOT.jar &
 
 ## Consideraciones Importantes
 
-- Seguridad:** Utilizar grupos de seguridad, aislamiento VPC y credenciales encriptadas.
+- **Seguridad:** Utilizar grupos de seguridad, aislamiento VPC y credenciales encriptadas.
 - **Automatización:** Usar herramientas como Ansible o CI/CD pipelines.
 - **Observabilidad:** Añadir registros estructurados y métricas.
-- Fiabilidad:** Implementar reintentos, interruptores automáticos y sondas de salud.
+- **Fiabilidad:** Implementar reintentos, interruptores automáticos y sondas de salud.
 
 ---
