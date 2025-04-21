@@ -2,7 +2,7 @@
 
 Esta guía proporciona un proceso detallado paso a paso para implementar su proyecto en AWS, alojando el API Gateway, los microservicios y RabbitMQ en instancias EC2 separadas.
 
-**Suposiciones
+**Suposiciones**
 
 - Tiene una cuenta de AWS y está familiarizado con la consola de administración de AWS.
 - Tiene conocimientos básicos de la interfaz de línea de comandos de Linux.
@@ -11,7 +11,7 @@ Esta guía proporciona un proceso detallado paso a paso para implementar su proy
 - Utilizará Ubuntu Server 20.04 LTS (o una distribución de Linux similar) para sus instancias EC2. Ajuste los comandos en consecuencia para otras distribuciones.
 - Utilizará Grupos de Seguridad para controlar el tráfico de red entre sus instancias.
 
-**Arquitectura de alto nivel
+**Arquitectura de alto nivel**
 
 1. **Instancia de puerta de enlace de API:** Ejecuta la aplicación de puerta de enlace de API de Spring Boot.
 2. **Instancias de Microservicios:**
