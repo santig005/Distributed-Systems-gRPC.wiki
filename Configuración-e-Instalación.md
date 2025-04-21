@@ -1,109 +1,135 @@
 # Configuración e Instalación Detallada
 
-Esta guía expande las instrucciones del README para configurar y ejecutar el proyecto.
+Esta guía proporciona instrucciones paso a paso para configurar y ejecutar todos los componentes del proyecto manualmente en un entorno local. Solo RabbitMQ se ejecutará mediante Docker.
 
 ## Requisitos Previos
 
-*   **Docker & Docker Compose:** Esencial para la ejecución recomendada. [Instalar Docker](https://www.docker.com/get-started).
-*   **(Opcional) Entornos Nativos:**
-    *   Java JDK 17 o superior.
-    *   Maven 3.8+.
-    *   Go (última versión estable).
-    *   Node.js (versión LTS recomendada).
-    *   Cliente `protoc` y plugins gRPC correspondientes para [Java](https://grpc.io/docs/languages/java/quickstart/), [Go](https://grpc.io/docs/languages/go/quickstart/), [Node.js](https://grpc.io/docs/languages/node/quickstart/).
+Asegúrate de tener instaladas las siguientes herramientas en tu sistema:
 
-## Configuración
+*   **Java JDK 17+**
+*   **Maven 3.8+**
+*   **Go (última versión estable)**
+*   **Node.js (versión LTS recomendada)**
+*   **Docker y Docker Compose** (Solo para RabbitMQ)
+*   **Compilador `protoc`** y plugins gRPC para Java, Go, Node.js (necesario si modificas archivos `.proto`)
+*   **Git**
 
-### Variables de Entorno
+## Configuración Inicial
 
-Los servicios Node.js (`order_service`, `product_service`) utilizan archivos `.env` para configuración. Asegúrate de que existan y contengan los valores correctos, especialmente las URLs de los otros servicios y de RabbitMQ.
-
-*   **`order_service/.env`:**
-    ```dotenv
-    ORDER_PROTO_PATH=../../libs/protobufs/order.proto
-    PRODUCT_PROTO_PATH=../../libs/protobufs/product.proto
-    USER_PROTO_PATH=../../libs/protobufs/users.proto
-    # URLs internas de Docker Compose (nombres de servicio)
-    PRODUCT_SERVICE_URL=product-service:50053
-    USER_SERVICE_URL=user-service:50051
-    RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672 # 'rabbitmq' es el nombre del servicio en docker-compose
-    ORDER_SERVICE_HOST=0.0.0.0
-    ORDER_SERVICE_PORT=50054
-    # Logging
-    LOG_LEVEL=info
-    LOG_FILE=./logs/order_service.log
+1.  **Clonar el Repositorio:**
+    ```bash
+    git clone <URL_DEL_REPOSITORIO>
+    cd <NOMBRE_DEL_REPOSITORIO>
     ```
-*   **`product_service/.env`:** (Asegúrate de crearlo si no existe)
-    ```dotenv
-    PRODUCT_PROTO_PATH=../../libs/protobufs/product.proto
-    PRODUCT_SERVICE_HOST=0.0.0.0
-    PRODUCT_SERVICE_PORT=50053
-    # Otras URLs si este servicio llamara a otros
+
+2.  **Verificar/Ajustar Configuración de Red:**
+    Antes de iniciar los servicios, es crucial que las URLs configuradas para la comunicación entre ellos apunten correctamente a `localhost` y los puertos esperados.
+    *   **API Gateway:** Revisa `api-gateway/src/main/resources/application.yml`. Verifica que `services.*.host` sea `localhost` y los puertos (`50051`, `50053`, `50054`) sean correctos. Asegúrate que `spring.rabbitmq.host` sea `localhost`.
+    *   **Order Service:** Revisa `microservices/order_service/.env`. Asegúrate que `PRODUCT_SERVICE_URL=http://localhost:50053`, `USER_SERVICE_URL=http://localhost:50051`, y `RABBITMQ_URL=amqp://guest:guest@localhost:5672`.
+    *   **Otros Servicios:** Verifica los puertos definidos en `*.env` o `main.go`.
+
+3.  **Generar Fuentes gRPC (Opcional pero recomendado):**
+    Si es la primera vez o has modificado los archivos `.proto` en `libs/protobufs/`:
+    *   **Java (API Gateway):**
+        ```bash
+        cd api-gateway
+        mvn clean generate-sources
+        cd ..
+        ```
+    *   **Go (User Service):**
+        ```bash
+        cd microservices/user_service
+        # Verifica la ruta relativa al proto
+        protoc --go_out=. --go-grpc_out=. ../../libs/protobufs/users.proto
+        go mod tidy
+        cd ../..
+        ```
+
+## Ejecución de los Servicios
+
+Abre una terminal separada para cada uno de los siguientes pasos.
+
+**Paso 1: Iniciar RabbitMQ (Docker)**
+
+```bash
+docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management
+
+*   Verifica que el contenedor esté corriendo con `docker ps`.
+*   Accede a la UI: `http://localhost:15672` (user/pass: guest/guest).
+
+**Paso 2: Iniciar User Service (Go)**
+
+*   Navega a la carpeta:
+    ```bash
+    cd microservices/user_service
     ```
-*   **`api-gateway/src/main/resources/application.yml`:** Contiene la configuración de Spring, incluyendo las URLs de los servicios gRPC y RabbitMQ. Asegúrate que los hosts coincidan con los nombres de servicio de Docker Compose o las IPs/DNS correspondientes.
-    ```yaml
-    server:
-      port: 8080 # Puerto del Gateway
-
-    spring:
-      application:
-        name: api-gateway
-      # Configuración RabbitMQ (ejemplo)
-      rabbitmq:
-        host: rabbitmq # Nombre del servicio Docker
-        port: 5672
-        username: guest
-        password: guest
-      # Configuración Cloud Gateway (rutas ahora en GatewayRouteConfig.java)
-
-    # Configuración específica de los clientes gRPC
-    services:
-      user:
-        host: user-service # Nombre del servicio Docker
-        port: 50051       # Puerto gRPC del User Service (Go)
-      product:
-        host: product-service
-        port: 50053
-      order:
-        host: order-service
-        port: 50054
-
-    # ... otras configuraciones de Spring ...
+*   Ejecuta:
+    ```bash
+    go run main.go
     ```
-*   **`user_service` (Go):** La configuración (URLs de otros servicios, si los llamara) generalmente se maneja mediante flags, variables de entorno leídas en `main.go`, o archivos de configuración. Revisa `main.go` para ver cómo se determinan los puertos y otras configuraciones.
+*   Observa la salida: Debería indicar que está escuchando en un puerto (ej: `50051`).
 
-### Puertos
+**Paso 3: Iniciar Product Service (Node.js)**
 
-Asegúrate de que los puertos definidos en `docker-compose.yml` y en las configuraciones de los servicios no entren en conflicto con otros servicios corriendo en tu máquina local. Los puertos expuestos por `docker-compose.yml` son los que usarás para acceder desde tu navegador o `curl`. Los puertos internos son para la comunicación entre contenedores.
+*   Navega a la carpeta:
+    ```bash
+    cd microservices/product_service
+    ```
+*   Instala dependencias (si es necesario):
+    ```bash
+    npm install
+    ```
+*   Ejecuta:
+    ```bash
+    npm start
+    ```
+*   Observa la salida: Debería indicar que está escuchando en un puerto (ej: `50053`).
 
-## Ejecución con Docker Compose (Recomendado)
+**Paso 4: Iniciar Order Service (Node.js)**
 
-1.  Navega a la raíz del proyecto.
-2.  Ejecuta: `docker-compose -f deployments/docker-compose.yml up --build`
-3.  Espera a que todos los servicios inicien. Busca mensajes como "escuchando en...", "Started ApiGatewayApplication...", "Connected to RabbitMQ...", etc.
-4.  Accede al API Gateway (usualmente `http://localhost:8080`) y a la UI de RabbitMQ (`http://localhost:15672`).
+*   Navega a la carpeta:
+    ```bash
+    cd microservices/order_service
+    ```
+*   Instala dependencias (si es necesario):
+    ```bash
+    npm install
+    ```
+*   Ejecuta:
+    ```bash
+    npm start
+    ```
+*   Observa la salida: Debería indicar que está escuchando en un puerto (ej: `50054`) y que se conectó a RabbitMQ.
 
-## Ejecución Manual (Desarrollo/Debug)
+**Paso 5: Iniciar API Gateway (Java)**
 
-Si necesitas ejecutar un servicio individualmente:
+*   Navega a la carpeta:
+    ```bash
+    cd api-gateway
+    ```
+*   (Opcional) Construye el proyecto:
+    ```bash
+    mvn clean install -DskipTests
+    ```
+*   Ejecuta:
+    ```bash
+    mvn spring-boot:run
+    ```
+*   Observa la salida: Busca el banner de Spring Boot y el mensaje indicando el puerto (ej: `8080`).
 
-*   **API Gateway (Java):**
-    1.  Navega a `api-gateway/`.
-    2.  (Si es la primera vez o cambiaste protos) Regenera fuentes gRPC: `mvn clean generate-sources`
-    3.  Ejecuta: `mvn spring-boot:run` (Asegúrate que los otros servicios y RabbitMQ estén accesibles en las URLs configuradas en `application.yml`).
-*   **Order Service (Node.js):**
-    1.  Navega a `microservices/order_service/`.
-    2.  Instala dependencias: `npm install`
-    3.  Inicia el servicio: `npm start` (o `node server.js`). Asegúrate que el `.env` apunte a las URLs correctas (podrían ser `localhost` si los otros servicios corren localmente).
-*   **Product Service (Node.js):**
-    1.  Navega a `microservices/product_service/`.
-    2.  Instala dependencias: `npm install`
-    3.  Inicia el servicio: `npm start` (o `node server.js`).
-*   **User Service (Go):**
-    1.  Navega a `microservices/user_service/`.
-    2.  (Si es la primera vez o cambiaste protos) Regenera fuentes gRPC: `protoc --go_out=. --go-grpc_out=. ../../libs/protobufs/users.proto` (Ajusta la ruta al proto si es necesario).
-    3.  Descarga dependencias: `go mod tidy`
-    4.  Ejecuta: `go run main.go`
-*   **RabbitMQ:** Necesitarás una instancia corriendo separadamente (puede ser un contenedor Docker: `docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management`).
+**¡El sistema completo debería estar ahora en ejecución!**
 
-**Importante:** Al ejecutar manualmente, la configuración de red (URLs en `.env`, `application.yml`) es crucial y debe apuntar a donde los otros servicios estén *realmente* escuchando (ej: `localhost:<port>` o IPs específicas).
+## Verificación y Uso
+
+*   Utiliza herramientas como `curl` o Postman para interactuar con los endpoints REST expuestos por el API Gateway en `http://localhost:8080` (o el puerto configurado). Consulta la Documentación de la API (si existe en la Wiki).
+*   Revisa los logs en cada terminal para monitorizar la actividad y detectar errores.
+*   Utiliza la UI de RabbitMQ (`http://localhost:15672`) para observar las colas y los mensajes durante las pruebas de failover.
+
+## Detención de los Servicios
+
+1.  Ve a la terminal de cada servicio (API Gateway, Order, Product, User) y presiona `Ctrl + C`.
+2.  Detén y elimina el contenedor de RabbitMQ:
+    ```bash
+    docker stop rabbitmq
+    docker rm rabbitmq
+    ```
